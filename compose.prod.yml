@@ -1,0 +1,97 @@
+# UncleFuat - apartment management, PRODUCTION environment.
+# Source is built into images, without host bind mounts: docker compose -f compose.prod.yml up -d --build
+# Required inputs (root .env or shell): APP_URL, VITE_API_BASE_URL, FUAT_PANEL_URL, POSTGRES_PASSWORD;
+# backend/.env: APP_KEY, DB_PASSWORD. TLS and domains belong to the deployment's reverse proxy.
+
+name: unclefuat
+
+services:
+  fuat-db:
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-fuat}
+      POSTGRES_USER: ${POSTGRES_USER:-fuat}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      TZ: Europe/Istanbul
+    volumes:
+      - fuat-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fuat} -d ${POSTGRES_DB:-fuat}"]
+      interval: 30s
+      timeout: 5s
+      retries: 12
+
+  # Laravel PHP-FPM; reachable only through the gateway on the internal network.
+  fuat-laravel-fpm:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: fpm
+    image: unclefuat-laravel-fpm:prod
+    restart: unless-stopped
+    depends_on:
+      fuat-db:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: ${APP_URL:?APP_URL is required}
+      DB_CONNECTION: pgsql
+      DB_HOST: fuat-db
+      DB_PORT: "5432"
+      DB_DATABASE: fuat_laravel
+      DB_USERNAME: fuat_laravel
+      SESSION_DRIVER: array
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      FUAT_PANEL_URL: ${FUAT_PANEL_URL:?FUAT_PANEL_URL is required}
+      TZ: Europe/Istanbul
+    volumes:
+      - fuat-laravel-storage:/app/storage
+
+  # API gateway (Nginx): the panel uses fuat-laravel-api:8000.
+  fuat-laravel-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: gateway
+    image: unclefuat-laravel-api:prod
+    restart: unless-stopped
+    depends_on:
+      fuat-laravel-fpm:
+        condition: service_started
+        restart: true
+    ports:
+      - "${FUAT_API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/health/ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # Administration frontend: compiled SPA served by Nginx.
+  fuat-panel:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:?VITE_API_BASE_URL is required}
+    image: unclefuat-panel:prod
+    restart: unless-stopped
+    depends_on:
+      fuat-laravel-api:
+        condition: service_healthy
+    ports:
+      - "${FUAT_PANEL_PORT:-5174}:80"
+    environment:
+      TZ: Europe/Istanbul
+
+volumes:
+  fuat-db-data:
+    name: ${FUAT_DATABASE_VOLUME:-unclefuat_fuat-db-data}
+  fuat-laravel-storage:
+    name: ${FUAT_STORAGE_VOLUME:-unclefuat_fuat-laravel-storage}
