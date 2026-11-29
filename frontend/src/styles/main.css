@@ -1,0 +1,345 @@
+@import 'primeicons/primeicons.css';
+
+/*
+ * Panel shell styles and a small set of layout helpers.
+ * Components use the PrimeVue Aura theme; only layout is defined here.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --fuat-edge: var(--p-surface-200);
+  --fuat-background: var(--p-surface-50);
+  --fuat-card: #ffffff;
+  --fuat-side-menu: 16rem;
+  --fuat-top-bar: 3.75rem;
+
+  /* Member list row colors: light red for debtors, light green for creditors. */
+  --fuat-in-debt-background: #fee2e2;
+  --fuat-in-debt-background-emphasis: #fecaca;
+  --fuat-in-credit-background: #dcfce7;
+  --fuat-in-credit-background-emphasis: #bbf7d0;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--fuat-background);
+  color: var(--p-text-color);
+  font-family:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+}
+
+a {
+  color: var(--p-primary-color);
+}
+
+/* ------------------------------------------------------------ panel shell */
+
+.panel-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.panel-side {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--fuat-side-menu);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 0.75rem;
+  background: var(--fuat-card);
+  border-right: 1px solid var(--fuat-edge);
+  overflow-y: auto;
+  z-index: 20;
+}
+
+.panel-body {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--fuat-side-menu);
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-top {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: var(--fuat-top-bar);
+  padding: 0.5rem 1.25rem;
+  background: var(--fuat-card);
+  border-bottom: 1px solid var(--fuat-edge);
+}
+
+.panel-content {
+  flex: 1;
+  padding: 1.25rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.25rem 0.5rem 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brand i {
+  color: var(--p-primary-color);
+}
+
+.menu-title {
+  padding: 0.5rem 0.5rem 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--p-text-muted-color);
+}
+
+.menu-link {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 6px;
+  color: var(--p-text-color);
+  text-decoration: none;
+  font-weight: 500;
+  transition: background-color 0.15s;
+}
+
+.menu-link:hover {
+  background: var(--p-surface-100);
+}
+
+.menu-link.active {
+  background: var(--p-primary-50);
+  color: var(--p-primary-700);
+}
+
+.menu-link i {
+  width: 1rem;
+  text-align: center;
+}
+
+/* -------------------------------------------------------------- card/title */
+
+.card {
+  background: var(--fuat-card);
+  border: 1px solid var(--fuat-edge);
+  border-radius: 10px;
+  padding: 1rem;
+}
+
+.page-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.page-title h1 {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.page-title p {
+  margin: 0.25rem 0 0;
+  color: var(--p-text-muted-color);
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem;
+}
+
+.summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.summary-card .label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--p-text-muted-color);
+}
+
+.summary-card .value {
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------------ forms */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.875rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.form-field > label {
+  font-weight: 600;
+}
+
+.form-field.full-width {
+  grid-column: 1 / -1;
+}
+
+.field-hint {
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color);
+}
+
+.required::after {
+  content: ' *';
+  color: var(--p-red-500);
+}
+
+/* ------------------------------------------------------- layout helpers */
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wrapping-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.push-right {
+  margin-left: auto;
+}
+
+.full {
+  width: 100%;
+}
+
+.right-aligned {
+  text-align: right;
+}
+
+.centered {
+  text-align: center;
+}
+
+.faded {
+  color: var(--p-text-muted-color);
+}
+
+.bold {
+  font-weight: 700;
+}
+
+.debt-amount {
+  color: var(--p-red-600);
+  font-weight: 700;
+}
+
+.credit-amount {
+  color: var(--p-green-700);
+  font-weight: 700;
+}
+
+/* --------------------------------------------- member list row coloring */
+
+.p-datatable .p-datatable-tbody > tr.row-in-debt > td {
+  background: var(--fuat-in-debt-background);
+}
+
+.p-datatable .p-datatable-tbody > tr.row-in-debt:hover > td {
+  background: var(--fuat-in-debt-background-emphasis);
+}
+
+.p-datatable .p-datatable-tbody > tr.row-in-credit > td {
+  background: var(--fuat-in-credit-background);
+}
+
+.p-datatable .p-datatable-tbody > tr.row-in-credit:hover > td {
+  background: var(--fuat-in-credit-background-emphasis);
+}
+
+.p-datatable .p-datatable-tbody > tr.row-inactive > td {
+  opacity: 0.6;
+  font-style: italic;
+}
+
+/* ------------------------------------------------------------- sign-in screen */
+
+.sign-in-shell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 1.5rem;
+  background: linear-gradient(160deg, var(--p-primary-50), var(--fuat-background) 45%);
+}
+
+.sign-in-card {
+  width: 100%;
+  max-width: 25rem;
+}
+
+@media (max-width: 60rem) {
+  .panel-side {
+    position: static;
+    width: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-right: none;
+    border-bottom: 1px solid var(--fuat-edge);
+  }
+
+  .panel-shell {
+    flex-direction: column;
+  }
+
+  .panel-body {
+    margin-left: 0;
+  }
+
+  .menu-title,
+  .brand {
+    width: 100%;
+  }
+}

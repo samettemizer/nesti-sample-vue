@@ -1,0 +1,16 @@
+.idea
+.vscode
+.omp
+# Node
+node_modules/
+npm-debug.log*
+
+# Environment and secrets
+.env
+secrets/
+*.pem
+.private
+WATCHDOG.yml
+.vite
+.ai
+backend/.claude
