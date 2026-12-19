@@ -134,7 +134,7 @@ function itemLabel(item: AccrualItemSummary): string {
   >
     <Message severity="info" :closable="false">
       This operation is idempotent: member and expense item combinations already recorded for the period are skipped.
-      If the building uses individual boilers, fuel is recorded as TRY 0. Tenants are not charged for building repairs.
+      If the building uses individual boilers, fuel is recorded as $0. Tenants are not charged for building repairs.
     </Message>
 
     <div class="form-grid" style="margin-top: 1rem">

@@ -194,6 +194,17 @@ class TransactionsTest extends TestCase
             ->assertStatus(422)->assertJsonPath('code', 'accrual.no_items');
     }
 
+    public function test_amount_limit_message_uses_us_dollars_and_limit_is_unchanged(): void
+    {
+        $response = $this->postJson('/transactions', $this->movement(['amount' => 1000000.01]))
+            ->assertStatus(400)
+            ->assertJsonPath('errors.Amount.0', 'The amount cannot exceed $1,000,000.');
+        $this->assertStringNotContainsString('TRY', (string) json_encode($response->json('errors')));
+
+        $this->postJson('/transactions', $this->movement(['amount' => 1000000]))
+            ->assertCreated()->assertJsonPath('amount', 1000000);
+    }
+
     public function test_raw_decimal_lexemes_and_case_insensitive_binding(): void
     {
         $json = '{"ApartmentId":"'.$this->apartment.'","MEMBERID":"'.$this->owner
