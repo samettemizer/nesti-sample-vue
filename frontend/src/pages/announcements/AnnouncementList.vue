@@ -7,7 +7,7 @@ import Message from 'primevue/message';
 import Tag from 'primevue/tag';
 import { useConfirm } from 'primevue/useconfirm';
 import { useToast } from 'primevue/usetoast';
-import { onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { announcementService } from '@/api/services';
 import { useApartmentStore } from '@/stores/apartmentStore';
 import { useAuthStore } from '@/stores/authStore';
@@ -23,7 +23,8 @@ const toast = useToast();
 const confirm = useConfirm();
 
 const records = ref<AnnouncementRow[]>([]);
-const totalRecords = ref(0);
+// null = total unknown (no apartment, or last request failed); hides the heading count.
+const totalRecords = ref<number | null>(null);
 const page = ref(1);
 const pageSize = ref(25);
 const activeOnly = ref(false);
@@ -32,12 +33,18 @@ const loading = ref(false);
 const formVisible = ref(false);
 const edited = ref<AnnouncementRow | null>(null);
 
+const heading = computed(() =>
+  loading.value || totalRecords.value === null
+    ? 'Announcements'
+    : `Announcements (${totalRecords.value})`
+);
+
 async function load(): Promise<void> {
   const apartmentId = apartmentStore.selectedId;
 
   if (!apartmentId) {
     records.value = [];
-    totalRecords.value = 0;
+    totalRecords.value = null;
     return;
   }
 
@@ -54,6 +61,7 @@ async function load(): Promise<void> {
     records.value = response.items;
     totalRecords.value = response.totalCount;
   } catch (error) {
+    totalRecords.value = null;
     toast.add({ severity: 'error', summary: 'Error', detail: errorMessage(error), life: 6000 });
   } finally {
     loading.value = false;
@@ -159,7 +167,7 @@ onMounted(() => {
   <section class="column">
     <div class="page-title">
       <div>
-        <h1>Announcements</h1>
+        <h1>{{ heading }}</h1>
         <p>{{ apartmentStore.selectedName }}</p>
       </div>
       <Button
@@ -189,7 +197,7 @@ onMounted(() => {
           lazy
           paginator
           :rows="pageSize"
-          :total-records="totalRecords"
+          :total-records="totalRecords ?? 0"
           :first="(page - 1) * pageSize"
           :loading="loading"
           :rows-per-page-options="pageSizeOptions"
