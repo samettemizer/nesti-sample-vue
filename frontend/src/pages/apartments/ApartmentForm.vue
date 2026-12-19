@@ -13,8 +13,9 @@ import { computed, reactive, ref, watch } from 'vue';
 import { apartmentService } from '@/api/services';
 import { useApartmentStore } from '@/stores/apartmentStore';
 import { fieldErrors, errorMessage } from '@/shared/errorMessage';
-import { heatingTypeOptions } from '@/shared/constants';
+import { CURRENCY_OPTIONS, DEFAULT_CURRENCY, heatingTypeOptions } from '@/shared/constants';
 import type { ApartmentListRow, HeatingType } from '@/types/api';
+import type { Currency, WithCurrency } from '@/types/currency';
 
 /**
  * Form for creating an apartment or editing its settings.
@@ -23,7 +24,7 @@ import type { ApartmentListRow, HeatingType } from '@/types/api';
 const visible = defineModel<boolean>('visible', { required: true });
 
 const { edited = null } = defineProps<{
-  edited?: ApartmentListRow | null;
+  edited?: WithCurrency<ApartmentListRow> | null;
 }>();
 
 const emit = defineEmits<{
@@ -41,7 +42,8 @@ const form = reactive({
   heatingType: 'CentralHeating' as HeatingType,
   whatsAppNumber: '',
   paymentDueDay: 10 as number | null,
-  isActive: true
+  isActive: true,
+  currency: DEFAULT_CURRENCY as Currency
 });
 
 const expenseAmounts = reactive({
@@ -67,6 +69,7 @@ function initializeForm(): void {
   form.whatsAppNumber = edited?.whatsAppNumber ?? '';
   form.paymentDueDay = edited?.paymentDueDay ?? 10;
   form.isActive = edited?.isActive ?? true;
+  form.currency = edited?.currency ?? DEFAULT_CURRENCY;
 
   expenseAmounts.dues = 0;
   expenseAmounts.fuel = 0;
@@ -119,6 +122,11 @@ function validate(): boolean {
   return Object.keys(next).length === 0;
 }
 
+function currencyText(code: string): string {
+  const option = CURRENCY_OPTIONS.find((item) => item.code === code);
+  return option ? `${option.flag} ${option.code}` : code;
+}
+
 function emptyToNull(value: string): string | null {
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : null;
@@ -139,7 +147,8 @@ async function save(): Promise<void> {
         heatingType: form.heatingType,
         whatsAppNumber: emptyToNull(form.whatsAppNumber),
         paymentDueDay: form.paymentDueDay ?? 0,
-        isActive: form.isActive
+        isActive: form.isActive,
+        currency: form.currency
       });
 
       toast.add({
@@ -166,6 +175,7 @@ async function save(): Promise<void> {
         heatingType: form.heatingType,
         whatsAppNumber: emptyToNull(form.whatsAppNumber),
         paymentDueDay: form.paymentDueDay ?? 0,
+        currency: form.currency,
         expenseAmounts: {
           dues: expenseAmounts.dues ?? 0,
           fuel: isIndividualBoiler.value ? 0 : (expenseAmounts.fuel ?? 0),
@@ -258,6 +268,32 @@ function close(): void {
         />
         <small v-if="errors.heatingType" class="field-hint" style="color: var(--p-red-500)">
           {{ errors.heatingType }}
+        </small>
+      </div>
+
+      <div class="form-field">
+        <label class="required" for="apartment-currency">Currency</label>
+        <Select
+          v-model="form.currency"
+          input-id="apartment-currency"
+          aria-label="Currency"
+          data-testid="apartment-currency"
+          :options="CURRENCY_OPTIONS"
+          option-label="code"
+          option-value="code"
+          :invalid="Boolean(errors.currency)"
+          class="full"
+        >
+          <template #value="{ value, placeholder }">
+            <span v-if="value">{{ currencyText(value) }}</span>
+            <span v-else>{{ placeholder }}</span>
+          </template>
+          <template #option="{ option }">
+            <span>{{ option.flag }} {{ option.code }}</span>
+          </template>
+        </Select>
+        <small v-if="errors.currency" class="field-hint" style="color: var(--p-red-500)">
+          {{ errors.currency }}
         </small>
       </div>
 

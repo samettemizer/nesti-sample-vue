@@ -16,6 +16,7 @@ class ApartmentResource extends JsonResource
             'heatingType' => $this->resource['heatingType'],
             'whatsAppNumber' => $this->whenNotNull($this->resource['whatsAppNumber'] ?? null),
             'paymentDueDay' => $this->resource['paymentDueDay'],
+            'currency' => $this->whenNotNull(isset($this->resource['currency']) ? (string) $this->resource['currency'] : null),
             'isActive' => $this->whenNotNull($this->resource['isActive'] ?? null),
             'createdAt' => $this->whenNotNull($this->resource['createdAt'] ?? null),
             'memberCount' => $this->whenNotNull($this->resource['memberCount'] ?? null),

@@ -1534,6 +1534,9 @@
                                             },
                                             "totalCredit": {
                                                 "type": "number"
+                                            },
+                                            "currency": {
+                                                "type": "string"
                                             }
                                         },
                                         "required": [
@@ -1544,7 +1547,8 @@
                                             "isActive",
                                             "memberCount",
                                             "totalDebt",
-                                            "totalCredit"
+                                            "totalCredit",
+                                            "currency"
                                         ]
                                     }
                                 }
@@ -1796,11 +1800,45 @@
                 },
                 "responses": {
                     "201": {
-                        "description": "`ApartmentResource`",
+                        "description": "",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ApartmentResource"
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "string",
+                                            "format": "uuid"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "heatingType": {
+                                            "type": "string",
+                                            "enum": [
+                                                "CentralHeating",
+                                                "IndividualBoiler"
+                                            ]
+                                        },
+                                        "paymentDueDay": {
+                                            "type": "integer"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        },
+                                        "currency": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "name",
+                                        "heatingType",
+                                        "paymentDueDay",
+                                        "createdAt",
+                                        "currency"
+                                    ]
                                 }
                             }
                         },
@@ -2188,6 +2226,9 @@
                                         "totalDebt": {
                                             "type": "number"
                                         },
+                                        "currency": {
+                                            "type": "string"
+                                        },
                                         "expenseSettings": {
                                             "type": "array",
                                             "items": {
@@ -2230,6 +2271,7 @@
                                         "createdAt",
                                         "memberCount",
                                         "totalDebt",
+                                        "currency",
                                         "expenseSettings"
                                     ]
                                 }
@@ -2522,6 +2564,9 @@
                                         },
                                         "fuelAmountReset": {
                                             "type": "boolean"
+                                        },
+                                        "currency": {
+                                            "type": "string"
                                         }
                                     },
                                     "required": [
@@ -2530,7 +2575,8 @@
                                         "heatingType",
                                         "paymentDueDay",
                                         "isActive",
-                                        "fuelAmountReset"
+                                        "fuelAmountReset",
+                                        "currency"
                                     ]
                                 }
                             }
@@ -11175,66 +11221,6 @@
                 ],
                 "title": "AnnouncementResource"
             },
-            "ApartmentResource": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "address": {
-                        "type": "string"
-                    },
-                    "heatingType": {
-                        "type": "string",
-                        "enum": [
-                            "CentralHeating",
-                            "IndividualBoiler"
-                        ]
-                    },
-                    "whatsAppNumber": {
-                        "type": "string"
-                    },
-                    "paymentDueDay": {
-                        "type": "string"
-                    },
-                    "isActive": {
-                        "type": "string"
-                    },
-                    "createdAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "memberCount": {
-                        "type": "string"
-                    },
-                    "totalDebt": {
-                        "type": "string"
-                    },
-                    "totalCredit": {
-                        "type": "string"
-                    },
-                    "fuelAmountReset": {
-                        "type": "string"
-                    },
-                    "expenseSettings": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/ExpenseSettingResource"
-                        }
-                    }
-                },
-                "required": [
-                    "id",
-                    "name",
-                    "heatingType",
-                    "paymentDueDay"
-                ],
-                "title": "ApartmentResource"
-            },
             "BalanceStatus": {
                 "type": "string",
                 "enum": [
@@ -11347,6 +11333,15 @@
                         "type": "integer",
                         "minimum": 1,
                         "maximum": 28
+                    },
+                    "currency": {
+                        "type": "string",
+                        "enum": [
+                            "USD",
+                            "EUR",
+                            "TRY",
+                            "GBP"
+                        ]
                     },
                     "whatsAppNumber": {
                         "type": [
@@ -11485,40 +11480,6 @@
                     "apartmentIds"
                 ],
                 "title": "CreateUserRequest"
-            },
-            "ExpenseSettingResource": {
-                "type": "object",
-                "properties": {
-                    "expenseType": {
-                        "type": "string",
-                        "enum": [
-                            "Dues",
-                            "Fuel",
-                            "BuildingRepairs",
-                            "OtherExpenses"
-                        ]
-                    },
-                    "defaultAmount": {
-                        "type": "string"
-                    },
-                    "chargeTenant": {
-                        "type": "string"
-                    },
-                    "isActive": {
-                        "type": "string"
-                    },
-                    "updatedAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    }
-                },
-                "required": [
-                    "expenseType",
-                    "defaultAmount",
-                    "chargeTenant",
-                    "isActive"
-                ],
-                "title": "ExpenseSettingResource"
             },
             "ExpenseType": {
                 "type": "string",
@@ -12043,6 +12004,15 @@
                         "type": "integer",
                         "minimum": 1,
                         "maximum": 28
+                    },
+                    "currency": {
+                        "type": "string",
+                        "enum": [
+                            "USD",
+                            "EUR",
+                            "TRY",
+                            "GBP"
+                        ]
                     },
                     "whatsAppNumber": {
                         "type": [
