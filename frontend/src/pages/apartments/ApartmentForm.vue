@@ -84,7 +84,7 @@ watch(
   { immediate: true }
 );
 
-// With individual boilers, the fuel accrual is TRY 0 per member; the field is locked.
+// With individual boilers, the fuel accrual is $0 per member; the field is locked.
 watch(isIndividualBoiler, (isBoiler) => {
   if (isBoiler) {
     expenseAmounts.fuel = 0;
@@ -324,7 +324,7 @@ function close(): void {
             id="expense-dues"
             v-model="expenseAmounts.dues"
             mode="currency"
-            currency="TRY"
+            currency="USD"
             locale="en-US"
             :min="0"
             :max="1000000"
@@ -338,7 +338,7 @@ function close(): void {
             id="expense-fuel"
             v-model="expenseAmounts.fuel"
             mode="currency"
-            currency="TRY"
+            currency="USD"
             locale="en-US"
             :min="0"
             :max="1000000"
@@ -346,7 +346,7 @@ function close(): void {
             class="full"
           />
           <small v-if="isIndividualBoiler" class="field-hint">
-            With individual boilers, the fuel accrual is TRY 0 per member.
+            With individual boilers, the fuel accrual is $0 per member.
           </small>
         </div>
 
@@ -356,7 +356,7 @@ function close(): void {
             id="expense-repairs"
             v-model="expenseAmounts.buildingRepairs"
             mode="currency"
-            currency="TRY"
+            currency="USD"
             locale="en-US"
             :min="0"
             :max="1000000"
@@ -371,7 +371,7 @@ function close(): void {
             id="expense-other"
             v-model="expenseAmounts.otherExpenses"
             mode="currency"
-            currency="TRY"
+            currency="USD"
             locale="en-US"
             :min="0"
             :max="1000000"
