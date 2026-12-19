@@ -30,7 +30,7 @@ class CreateTransactionRequest extends ApiRequest
                     $fail('The amount must be greater than zero.');
                 }
                 if (bccomp($decimal, '1000000', $scale) > 0) {
-                    $fail("The amount cannot exceed TRY 1,000,000.");
+                    $fail('The amount cannot exceed $1,000,000.');
                 }
             }],
             'transactionDate' => ['nullable', 'date_format:Y-m-d'],

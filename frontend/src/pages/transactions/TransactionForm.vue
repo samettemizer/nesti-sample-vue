@@ -119,7 +119,7 @@ function validate(): boolean {
   if (amount.value === null || amount.value <= 0) {
     found.amount = 'The amount must be greater than zero.';
   } else if (amount.value > 1000000) {
-    found.amount = 'The amount cannot exceed TRY 1,000,000.';
+    found.amount = 'The amount cannot exceed $1,000,000.';
   }
 
   const hasYear = periodYear.value !== null;
@@ -270,7 +270,7 @@ function close(): void {
           id="transaction-amount"
           v-model="amount"
           mode="currency"
-          currency="TRY"
+          currency="USD"
           locale="en-US"
           :min="0.01"
           :max="1000000"
