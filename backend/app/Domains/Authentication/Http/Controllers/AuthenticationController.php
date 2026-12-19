@@ -2,6 +2,7 @@
 
 namespace App\Domains\Authentication\Http\Controllers;
 
+use App\Domains\Authentication\Http\Requests\ChangePasswordRequest;
 use App\Domains\Authentication\Http\Requests\LoginRequest;
 use App\Domains\Authentication\Http\Requests\LogoutRequest;
 use App\Domains\Authentication\Http\Requests\RefreshTokenRequest;
@@ -9,6 +10,7 @@ use App\Domains\Authentication\Http\Resources\CurrentUserResource;
 use App\Domains\Authentication\Http\Resources\LoginResource;
 use App\Domains\Authentication\Http\Resources\TokenResource;
 use App\Domains\Authentication\RepositoryContract\AuthenticationRepository;
+use App\Domains\Authentication\RepositoryContract\PasswordRepository;
 use Illuminate\Http\Request;
 
 final class AuthenticationController
@@ -39,5 +41,18 @@ final class AuthenticationController
         return new CurrentUserResource(
             $this->repository->getCurrentUser($request->attributes->get('actorId'), ['_roles' => $request->attributes->get('roles', [])])
         );
+    }
+
+    /**
+     * Change the signed-in user's own password after verifying the current one.
+     *
+     * @return array{userId:string}
+     */
+    public function changePassword(ChangePasswordRequest $request, PasswordRepository $passwords): array
+    {
+        $userId = (string) $request->attributes->get('actorId');
+        $passwords->change($userId, (string) $request->input('newPassword'));
+
+        return ['userId' => $userId];
     }
 }

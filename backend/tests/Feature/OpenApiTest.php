@@ -56,7 +56,7 @@ class OpenApiTest extends TestCase
                 }
             }
         }
-        $this->assertSame(31, $count);
+        $this->assertSame(32, $count);
 
         $members = $this->resolve($document, $document['paths']['/members']['get']['responses'][200]['content']['application/json']['schema']);
         $this->assertSame('number', $members['properties']['totalDebt']['type']);

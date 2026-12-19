@@ -8,4 +8,5 @@ Route::post('/auth/refresh-token', [AuthenticationController::class, 'refreshTok
 Route::middleware('bearer')->group(function () {
     Route::post('/auth/logout', [AuthenticationController::class, 'logout']);
     Route::get('/auth/me', [AuthenticationController::class, 'getCurrentUser']);
+    Route::post('/auth/change-password', [AuthenticationController::class, 'changePassword']);
 });

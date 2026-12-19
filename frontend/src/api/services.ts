@@ -17,6 +17,7 @@ import type {
   ExpenseSettingsResponse,
   SignInRequest,
   SignInResponse,
+  ChangePasswordRequest,
   TransactionListQuery,
   TransactionListResponse,
   CreateTransactionRequest,
@@ -72,6 +73,10 @@ export const authService = {
 
   async signOut(refreshToken: string | null): Promise<void> {
     await client.post('/auth/logout', { refreshToken: refreshToken });
+  },
+
+  async changePassword(request: ChangePasswordRequest): Promise<void> {
+    await client.post('/auth/change-password', request);
   }
 };
 

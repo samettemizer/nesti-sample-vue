@@ -71,6 +71,12 @@ const paths: RouteRecordRaw[] = [
         name: 'panel-users',
         component: () => import('@/pages/users/UserList.vue'),
         meta: { title: 'Panel Users', policy: 'UserManagement' }
+      },
+      {
+        path: 'account/password',
+        name: 'change-password',
+        component: () => import('@/pages/account/ChangePassword.vue'),
+        meta: { title: 'Change Password' }
       }
     ]
   },
