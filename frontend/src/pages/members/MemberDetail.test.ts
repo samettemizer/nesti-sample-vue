@@ -224,6 +224,17 @@ describe('Member detail transaction history', () => {
     expect(root.text()).not.toContain('No transactions found for this member.');
   });
 
+  it('displays balance and transaction amounts in US dollars', async () => {
+    mocks.list.mockResolvedValue(response([{ ...row('Record', 1), amount: 1250 }]));
+    const root = await openPage();
+
+    expect(root.text()).toContain('$100.00');
+    expect(root.text()).toContain('$60.00');
+    expect(root.text()).toContain('$1,250.00');
+    expect(root.text()).not.toMatch(/TRY\s?\d/);
+    expect(root.text()).not.toContain('₺');
+  });
+
   it('displays the empty message without an error for a genuinely empty result', async () => {
     const root = await openPage();
 

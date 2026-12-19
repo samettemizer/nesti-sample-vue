@@ -1,6 +1,6 @@
 const moneyFormatter = new Intl.NumberFormat('en-US', {
   style: 'currency',
-  currency: 'TRY',
+  currency: 'USD',
   minimumFractionDigits: 2,
   maximumFractionDigits: 2
 });

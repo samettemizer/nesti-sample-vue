@@ -102,7 +102,7 @@ async function save(): Promise<void> {
     const response = await apartmentService.updateExpenseSettings(apartmentId, {
       items: items.value.map((item) => ({
         expenseType: item.expenseType,
-        // With individual boilers, the fuel item always accrues TRY 0.
+        // With individual boilers, the fuel item always accrues $0.
         defaultAmount:
           item.expenseType === 'Fuel' && isIndividualBoiler.value ? 0 : (item.defaultAmount ?? 0),
         chargeTenant: item.chargeTenant,
@@ -166,7 +166,7 @@ function isAmountLocked(item: EditedItem): boolean {
         </div>
 
         <Message v-if="isIndividualBoiler" severity="warn" :closable="false">
-          The building uses individual boilers: the fuel item accrues TRY 0 for each member.
+          The building uses individual boilers: the fuel item accrues $0 for each member.
         </Message>
 
         <div v-if="loading" class="column">
@@ -185,7 +185,7 @@ function isAmountLocked(item: EditedItem): boolean {
               <InputNumber
                 v-model="data.defaultAmount"
                 mode="currency"
-                currency="TRY"
+                currency="USD"
                 locale="en-US"
                 :min="0"
                 :max="1000000"
