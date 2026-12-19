@@ -11,7 +11,7 @@ interface AnnouncementsRepository
     public function createAnnouncement(string $actorId, array $input): array;
 
     /**
-     * @param array{apartmentId: string, activeOnly?: bool|string|int|null, search?: string|null, publishedFrom?: string|null, publishedTo?: string|null, page?: int|numeric-string|null, pageSize?: int|numeric-string|null} $input
+     * @param array{apartmentId: string, activeOnly?: bool|string|int|null, search?: string|null, publishedFrom?: string|null, publishedTo?: string|null, page?: int|numeric-string|null, pageSize?: int|numeric-string|null, sortBy?: 'publishedOn'|'title'|'createdAt'|''|null, sortDirection?: 'asc'|'desc'|''|null} $input
      * @return array{
      *     items: list<array{id: string, apartmentId: string, title: string, content: string, publishedOn: string, expiresOn?: string, isActive: bool, createdAt: string}>,
      *     totalCount: int, page: int, pageSize: int, totalPages: int

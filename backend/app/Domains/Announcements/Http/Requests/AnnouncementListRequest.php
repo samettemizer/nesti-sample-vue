@@ -16,6 +16,8 @@ class AnnouncementListRequest extends ApiRequest
             'publishedTo' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:publishedFrom'],
             'page' => ['nullable', 'integer'],
             'pageSize' => ['nullable', 'integer'],
+            'sortBy' => ['nullable', 'in:publishedOn,title,createdAt'],
+            'sortDirection' => ['nullable', 'in:asc,desc'],
         ];
     }
 

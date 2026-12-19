@@ -47,8 +47,13 @@ class AnnouncementsEloquent implements AnnouncementsRepository
         $page = max(1, (int) ($input['page'] ?? 1));
         $size = (int) ($input['pageSize'] ?? 25);
         $size = $size < 1 ? 25 : min(500, $size);
-        $items = $query->orderByDesc('PublishedOn')->orderByDesc('CreatedAt')
-            ->offset(($page - 1) * $size)->limit($size)->get()
+        // Fixed whitelist: no user string reaches orderBy; '' (empty strings are not nulled) falls back to defaults.
+        $column = ['title' => 'Title', 'createdAt' => 'CreatedAt'][(string) ($input['sortBy'] ?? '')] ?? 'PublishedOn';
+        $query->orderBy($column, ($input['sortDirection'] ?? '') === 'asc' ? 'asc' : 'desc');
+        if ($column !== 'CreatedAt') {
+            $query->orderByDesc('CreatedAt');
+        }
+        $items = $query->offset(($page - 1) * $size)->limit($size)->get()
             ->map(fn (Announcement $announcement) => $this->row($announcement))->all();
 
         return Api::page($items, $total, $input);

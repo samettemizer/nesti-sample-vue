@@ -157,6 +157,46 @@ class AnnouncementsTest extends TestCase
         }
     }
 
+    public function test_default_order_is_unchanged_and_empty_sort_params_use_it(): void
+    {
+        [$a, $b, $c, $d] = $this->seedSortable();
+        $this->assertSame([$d, $b, $a, $c], $this->ids([]));
+        $this->assertSame([$d, $b, $a, $c], $this->ids(['sortBy' => 'publishedOn', 'sortDirection' => 'desc']));
+        $this->assertSame([$d, $b, $a, $c], $this->ids(['sortBy' => '', 'sortDirection' => '']));
+    }
+
+    public function test_sorts_by_each_column_with_created_at_desc_tie_break(): void
+    {
+        [$a, $b, $c, $d] = $this->seedSortable();
+        // B and A share publishedOn; D and B share the title "Alpha": ties stay CreatedAt desc in both directions.
+        $this->assertSame([$c, $b, $a, $d], $this->ids(['sortBy' => 'publishedOn', 'sortDirection' => 'asc']));
+        $this->assertSame([$d, $b, $a, $c], $this->ids(['sortBy' => 'title', 'sortDirection' => 'asc']));
+        $this->assertSame([$c, $a, $d, $b], $this->ids(['sortBy' => 'title', 'sortDirection' => 'desc']));
+        $this->assertSame([$a, $b, $c, $d], $this->ids(['sortBy' => 'createdAt', 'sortDirection' => 'asc']));
+        $this->assertSame([$d, $c, $b, $a], $this->ids(['sortBy' => 'createdAt']));
+    }
+
+    public function test_paging_across_ties_returns_each_item_once(): void
+    {
+        $seeded = $this->seedSortable();
+        foreach ([[], ['sortBy' => 'title', 'sortDirection' => 'asc'], ['sortBy' => 'publishedOn', 'sortDirection' => 'asc']] as $query) {
+            $paged = [];
+            foreach ([1, 2, 3, 4] as $page) {
+                $paged = [...$paged, ...$this->ids([...$query, 'pageSize' => 1, 'page' => $page])];
+            }
+            $this->assertSame($this->ids($query), $paged);
+            $this->assertEqualsCanonicalizing($seeded, $paged);
+        }
+    }
+
+    public function test_invalid_sort_values_are_rejected_with_the_error_envelope(): void
+    {
+        $this->seedSortable();
+        $this->listing(['sortBy' => 'priority'])->assertStatus(400)->assertJsonStructure(['errors' => ['SortBy']]);
+        $this->listing(['sortDirection' => 'up'])->assertStatus(400)->assertJsonStructure(['errors' => ['SortDirection']]);
+        $this->listing(['sortDirection' => 'DESC'])->assertStatus(400)->assertJsonStructure(['errors' => ['SortDirection']]);
+    }
+
     public function test_create_expiry_checks_only_explicit_publication_date(): void
     {
         $request = CreateAnnouncementRequest::create('/', 'POST', ['apartmentId' => $this->apartment,
@@ -194,6 +234,25 @@ class AnnouncementsTest extends TestCase
         $json = $response->json();
 
         return $json['data'] ?? $json;
+    }
+
+    private function ids(array $query): array
+    {
+        return array_column($this->body($this->listing($query)->assertOk())['items'], 'id');
+    }
+
+    /** Four announcements created one minute apart through the repository; returns their ids in creation order. */
+    private function seedSortable(): array
+    {
+        $repository = new AnnouncementsEloquent;
+        $ids = [];
+        foreach ([['Bravo', '2026-10-10'], ['Alpha', '2026-10-10'], ['Charlie', '2026-10-05'], ['Alpha', '2026-10-12']] as [$title, $date]) {
+            $this->travel(1)->minutes();
+            $ids[] = $repository->createAnnouncement($this->actor,
+                ['apartmentId' => $this->apartment, 'title' => $title, 'content' => 'Content', 'publishedOn' => $date])['id'];
+        }
+
+        return $ids;
     }
 
     private function titles(array $query): array
