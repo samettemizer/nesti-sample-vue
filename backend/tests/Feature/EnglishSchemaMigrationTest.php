@@ -136,6 +136,13 @@ class EnglishSchemaMigrationTest extends TestCase
 
     private function loadLegacyFixture(): void
     {
+        // The legacy dumps hold private data and are git-ignored (*.sql), so a clean clone has none of them.
+        foreach (['legacy-schema.sql', 'legacy-data.sql', 'legacy-uniqueness.sql'] as $fixture) {
+            if (! is_file(base_path('tests/Fixtures/'.$fixture))) {
+                $this->markTestSkipped('Legacy schema fixtures are not available');
+            }
+        }
+
         DB::unprepared(file_get_contents(base_path('tests/Fixtures/legacy-schema.sql')));
         DB::unprepared(file_get_contents(base_path('tests/Fixtures/legacy-data.sql')));
         DB::table('Users')->update(['secondary_phone' => '01234567890123456789']);
