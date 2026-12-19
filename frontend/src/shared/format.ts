@@ -1,3 +1,5 @@
+import type { TransactionDirection } from '@/types/api';
+
 const moneyFormatter = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'TRY',
@@ -58,6 +60,20 @@ export function toDateText(date: Date | null | undefined): string | null {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${date.getFullYear()}-${month}-${day}`;
+}
+
+/** An accrual is overdue when its date-only due date is before the user's local today. */
+export function isOverdue(
+  dueDate: string | null | undefined,
+  direction: TransactionDirection,
+  today: Date = new Date()
+): boolean {
+  if (direction !== 'Accrual' || !dueDate) {
+    return false;
+  }
+
+  // Both sides are local "yyyy-MM-dd" strings, so string order equals date order.
+  return dueDate.slice(0, 10) < (toDateText(today) as string);
 }
 
 /** Converts a "yyyy-MM-dd" string to the Date object expected by DatePicker. */

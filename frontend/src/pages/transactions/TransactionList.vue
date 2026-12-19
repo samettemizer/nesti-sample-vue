@@ -18,7 +18,8 @@ import {
   formatMoney,
   formatDate,
   toDateText,
-  formatDateTime
+  formatDateTime,
+  isOverdue
 } from '@/shared/format';
 import { errorMessage } from '@/shared/errorMessage';
 import {
@@ -425,7 +426,21 @@ onMounted(() => {
           </Column>
 
           <Column header="Due Date" style="min-width: 7rem">
-            <template #body="{ data }">{{ formatDate(data.dueDate) }}</template>
+            <template #body="{ data }">
+              <span
+                data-testid="due-date"
+                :class="{ 'overdue-date': isOverdue(data.dueDate, data.direction) }"
+                :style="isOverdue(data.dueDate, data.direction) ? { color: 'var(--p-red-600)' } : undefined"
+              >
+                {{ formatDate(data.dueDate) }}
+              </span>
+              <Tag
+                v-if="isOverdue(data.dueDate, data.direction)"
+                severity="danger"
+                value="Overdue"
+                style="margin-left: 0.5rem"
+              />
+            </template>
           </Column>
 
           <Column header="Description" style="min-width: 12rem">
