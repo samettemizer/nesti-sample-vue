@@ -74,7 +74,7 @@ async function signIn(): Promise<void> {
       <div class="column" style="align-items: center; gap: 0.25rem; margin-bottom: 1.25rem">
         <div class="brand" style="padding: 0">
           <i class="pi pi-building-columns" />
-          <span>FuatAmca</span>
+          <span>UncleFuat</span>
         </div>
         <span class="faded">Apartment and Residential Complex Management Panel</span>
       </div>

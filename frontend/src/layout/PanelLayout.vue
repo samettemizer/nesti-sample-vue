@@ -145,7 +145,7 @@ watch(
     <aside class="panel-side">
       <div class="brand">
         <i class="pi pi-building-columns" />
-        <span>FuatAmca</span>
+        <span>UncleFuat</span>
       </div>
 
       <div class="menu-title">Management</div>

@@ -111,5 +111,5 @@ router.beforeEach((target) => {
 });
 
 router.afterEach((target) => {
-  document.title = target.meta.title ? `${target.meta.title} · FuatAmca` : 'FuatAmca Management Panel';
+  document.title = target.meta.title ? `${target.meta.title} · UncleFuat` : 'UncleFuat Management Panel';
 });
