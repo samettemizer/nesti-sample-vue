@@ -1,12 +1,13 @@
-# UncleFuat
+# aptman
 
-Sample app developing by Nesti: Laravel API + PostgreSQL + Vue.js
+Apartment management panel: a Laravel API (`backend/`) and a Vue 3 + PrimeVue single-page application (`frontend/`).
 
-```sh
-docker-compose -f compose.dev.yml up -d
-```
+> **Note:** This project is a live sample by nesti-orchestrator.
 
-- API: http://localhost:8000
-- Docs: http://localhost:8000/docs/api
-- UI : http://localhost:5174
-- Requires `backend/.env` and `frontend/.env`.
+- https://github.com/samettemizer/nesti
+- https://github.com/NestiPlugins
+
+## Repository layout
+
+- `backend/` — Laravel API, organised by domain under `app/Domains/`.
+- `frontend/` — Vue 3 SPA (PrimeVue, Pinia, Vue Router) that talks to the API over HTTP.
