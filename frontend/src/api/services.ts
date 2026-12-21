@@ -44,6 +44,7 @@ import type {
   CreateMemberResponse,
   DeactivateMemberResponse
 } from '@/types/api';
+import type { WithCurrency } from '@/types/currency';
 
 /** Extracts the file name from the Content-Disposition header. */
 function resolveFileName(title: string | undefined, fallback: string): string {
@@ -91,12 +92,15 @@ export const apartmentService = {
     return data;
   },
 
-  async create(request: CreateApartmentRequest): Promise<CreateApartmentResponse> {
+  async create(request: WithCurrency<CreateApartmentRequest>): Promise<CreateApartmentResponse> {
     const { data } = await client.post<CreateApartmentResponse>('/apartments', request);
     return data;
   },
 
-  async update(apartmentId: string, request: UpdateApartmentRequest): Promise<UpdateApartmentResponse> {
+  async update(
+    apartmentId: string,
+    request: WithCurrency<UpdateApartmentRequest>
+  ): Promise<UpdateApartmentResponse> {
     const { data } = await client.put<UpdateApartmentResponse>(`/apartments/${apartmentId}`, request);
     return data;
   },

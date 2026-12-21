@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domains\Apartments\Enums\Currency;
 use App\Domains\Apartments\Enums\HeatingType;
 use App\Domains\Apartments\Http\Requests\CreateApartmentRequest;
 use App\Domains\Apartments\Http\Requests\UpdateExpenseSettingsRequest;
@@ -88,6 +89,62 @@ class ApartmentsTest extends TestCase
             ->assertStatus(400)->assertJsonFragment(['Items.0.ExpenseType' => ['Invalid expense type.']]);
         $this->putJson('/apartments/'.$id.'/expense-settings', ['items' => [['expenseType' => 1], ['expenseType' => 'dues']]])
             ->assertStatus(400)->assertJsonPath('errors.Items.0', 'The same expense type cannot be submitted more than once.');
+    }
+
+    public function test_currency_is_saved_returned_updated_and_validated(): void
+    {
+        $tokens = $this->app->make(TokenService::class);
+        $user = User::findOrFail($this->actor);
+        $this->withToken($tokens->generate($user, ['Admin'])['accessToken']);
+        $base = ['heatingType' => 'CentralHeating', 'paymentDueDay' => 10];
+
+        $dollarId = $this->postJson('/apartments', $base + ['name' => 'Dollar apartment'])
+            ->assertCreated()->assertJsonPath('currency', 'USD')->json('id');
+        self::assertSame('USD', DB::table('Apartments')->where('Id', $dollarId)->value('Currency'));
+
+        $euroId = $this->postJson('/apartments', $base + ['name' => 'Euro apartment', 'currency' => 'EUR'])
+            ->assertCreated()->assertJsonPath('currency', 'EUR')->json('id');
+        self::assertSame(Currency::Euro, Apartment::findOrFail($euroId)->Currency);
+        $this->getJson('/apartments/'.$euroId)->assertOk()->assertJsonPath('currency', 'EUR');
+
+        $this->putJson('/apartments/'.$euroId, $base + ['name' => 'Euro apartment', 'currency' => 'GBP'])
+            ->assertOk()->assertJsonPath('currency', 'GBP');
+        $this->getJson('/apartments/'.$euroId)->assertOk()->assertJsonPath('currency', 'GBP');
+
+        $this->putJson('/apartments/'.$euroId, $base + ['name' => 'Euro apartment'])
+            ->assertOk()->assertJsonPath('currency', 'GBP');
+        self::assertSame('GBP', DB::table('Apartments')->where('Id', $euroId)->value('Currency'));
+
+        $currencies = array_column($this->getJson('/apartments')->assertOk()->json(), 'currency', 'id');
+        self::assertSame('USD', $currencies[$dollarId]);
+        self::assertSame('GBP', $currencies[$euroId]);
+
+        foreach (['JPY', 'eur'] as $invalid) {
+            $this->postJson('/apartments', $base + ['name' => 'Invalid '.$invalid, 'currency' => $invalid])
+                ->assertStatus(400)->assertJsonPath('errors.Currency.0', 'Invalid currency.');
+            $this->putJson('/apartments/'.$dollarId, $base + ['name' => 'Dollar apartment', 'currency' => $invalid])
+                ->assertStatus(400)->assertJsonPath('errors.Currency.0', 'Invalid currency.');
+        }
+        self::assertSame('USD', DB::table('Apartments')->where('Id', $dollarId)->value('Currency'));
+
+        $this->withToken($tokens->generate($user, ['Auditor'])['accessToken']);
+        $this->postJson('/apartments', $base + ['name' => 'Auditor apartment', 'currency' => 'EUR'])->assertForbidden();
+        $this->putJson('/apartments/'.$dollarId, $base + ['name' => 'Dollar apartment', 'currency' => 'EUR'])->assertForbidden();
+        self::assertSame('USD', DB::table('Apartments')->where('Id', $dollarId)->value('Currency'));
+    }
+
+    public function test_apartments_without_a_currency_default_to_us_dollars(): void
+    {
+        $id = (string) Str::uuid();
+        DB::table('Apartments')->insert([
+            'Id' => $id, 'Name' => 'Legacy apartment '.$id, 'HeatingType' => 'CentralHeating',
+            'PaymentDueDay' => 1, 'IsActive' => true, 'CreatedAt' => now(), 'CreatedByUserId' => $this->actor,
+        ]);
+        self::assertSame('USD', DB::table('Apartments')->where('Id', $id)->value('Currency'));
+        self::assertSame(Currency::UsDollar, Apartment::findOrFail($id)->Currency);
+
+        $factory = ApartmentFactory::new()->create(['CreatedByUserId' => $this->actor]);
+        self::assertSame(Currency::UsDollar, $factory->fresh()->Currency);
     }
 
     private function create(array $input = []): array

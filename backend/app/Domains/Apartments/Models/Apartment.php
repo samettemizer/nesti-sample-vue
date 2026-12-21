@@ -2,6 +2,7 @@
 
 namespace App\Domains\Apartments\Models;
 
+use App\Domains\Apartments\Enums\Currency;
 use App\Domains\Apartments\Enums\HeatingType;
 use App\Domains\Apartments\Observers\ApartmentObserver;
 use App\Domains\Authentication\Models\User;
@@ -25,7 +26,34 @@ class Apartment extends Model
     public $timestamps = false;
     public ?array $initialExpenseAmounts = null;
     protected $guarded = [];
-    protected $casts = ['HeatingType' => HeatingType::class, 'IsActive' => 'boolean', 'PaymentDueDay' => 'integer', 'CreatedAt' => 'immutable_datetime'];
+    protected $attributes = ['Currency' => 'USD'];
+    protected $casts = ['HeatingType' => HeatingType::class, 'Currency' => Currency::class, 'IsActive' => 'boolean', 'PaymentDueDay' => 'integer', 'CreatedAt' => 'immutable_datetime'];
+
+    /**
+     * Returns the currency code of each given apartment, keyed by apartment id.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, string>
+     */
+    public static function currencyCodes(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return static::query()->whereKey($ids)->get(['Id', 'Currency'])
+            ->mapWithKeys(fn (self $apartment) => [
+                $apartment->Id => $apartment->Currency instanceof Currency
+                    ? $apartment->Currency->value
+                    : Currency::UsDollar->value,
+            ])->all();
+    }
+
+    /** Stores the currency chosen for an apartment. */
+    public static function assignCurrency(string $id, Currency $currency): void
+    {
+        static::query()->whereKey($id)->update(['Currency' => $currency->value]);
+    }
 
     public function users(): BelongsToMany
     {

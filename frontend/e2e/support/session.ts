@@ -61,7 +61,9 @@ export async function signIn(page: Page, user: User = {}): Promise<void> {
     }
 
     if (request.method() === 'GET' && path.endsWith('/apartments')) {
-      return respond(route, 200, [{ ...APARTMENT, heatingType: 'CentralHeating', isActive: true }]);
+      return respond(route, 200, [
+        { ...APARTMENT, heatingType: 'CentralHeating', isActive: true, currency: 'USD' }
+      ]);
     }
 
     if (request.method() === 'GET' && path.endsWith('/auth/me')) {

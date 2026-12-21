@@ -6,6 +6,7 @@ import type {
   RoleName,
   ResidentType
 } from '@/types/api';
+import type { Currency } from '@/types/currency';
 
 export interface Option<TValue> {
   label: string;
@@ -91,3 +92,18 @@ export const monthOptions: Option<number>[] = [
 ];
 
 export const pageSizeOptions = [10, 25, 50, 100];
+
+export interface CurrencyOption {
+  code: Currency;
+  flag: string;
+  label: string;
+}
+
+export const DEFAULT_CURRENCY: Currency = 'USD';
+
+export const CURRENCY_OPTIONS: CurrencyOption[] = [
+  { code: 'USD', flag: '🇺🇸', label: 'US Dollar' },
+  { code: 'EUR', flag: '🇪🇺', label: 'Euro' },
+  { code: 'TRY', flag: '🇹🇷', label: 'Turkish Lira' },
+  { code: 'GBP', flag: '🇬🇧', label: 'Pound Sterling' }
+];
