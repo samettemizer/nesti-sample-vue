@@ -61,6 +61,11 @@ export interface SignInResponse {
   apartments: ApartmentOption[];
 }
 
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
 export interface RefreshTokenResponse {
   accessToken: string;
   accessTokenExpiresAt: string;

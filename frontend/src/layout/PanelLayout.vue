@@ -58,6 +58,11 @@ const userMenuItems = computed<MenuItem[]>(() => [
   { label: auth.email, disabled: true },
   { separator: true },
   {
+    label: 'Change Password',
+    icon: 'pi pi-key',
+    command: () => router.push({ name: 'change-password' })
+  },
+  {
     label: 'Sign Out',
     icon: 'pi pi-sign-out',
     command: async () => {
